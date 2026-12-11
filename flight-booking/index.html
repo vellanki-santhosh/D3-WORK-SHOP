@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102a43">
+    <title>Wayfarer | Flight booking demo</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Wayfarer home"><span class="brand-mark">W</span> wayfarer</a>
+      <div class="topbar-note"><span class="status-dot"></span> Booking sandbox <span class="mode-badge">DRY RUN</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">YOUR TRIP, MADE CLEAR</p>
+        <h1>Find a flight that fits.</h1>
+        <p>Compare the full journey, not just the headline fare. This demo uses sample flights and never charges a payment method.</p>
+      </section>
+
+      <section class="panel search-panel" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / PLAN</p><h2 id="search-title">Where would you like to go?</h2></div>
+          <label class="dry-run-toggle" title="Live booking is not available in this demo"><input id="dry-run" type="checkbox" checked disabled> Dry-run mode · always on</label>
+        </div>
+        <form id="search-form">
+          <div class="form-grid">
+            <label>Trip type
+              <select id="trip-type" name="tripType">
+                <option value="round-trip">Return</option>
+                <option value="one-way">One-way</option>
+                <option value="multi-city">Multi-city</option>
+              </select>
+            </label>
+            <label>From
+              <input id="origin" name="origin" autocomplete="off" placeholder="City or airport" value="Seattle (SEA)" required>
+            </label>
+            <label>To
+              <input id="destination" name="destination" autocomplete="off" placeholder="City or airport" value="San Francisco (SFO)" required>
+            </label>
+            <label>Depart
+              <input id="depart-date" name="departDate" type="date" required>
+            </label>
+            <label id="return-date-field">Return
+              <input id="return-date" name="returnDate" type="date">
+            </label>
+            <label>Cabin
+              <select id="cabin" name="cabin">
+                <option>Economy</option><option>Premium economy</option><option>Business</option><option>First</option>
+              </select>
+            </label>
+            <label>Adults
+              <input id="adults" name="adults" type="number" min="1" max="9" value="1" required>
+            </label>
+            <label>Children
+              <input id="children" name="children" type="number" min="0" max="8" value="0">
+            </label>
+            <label>Infants
+              <input id="infants" name="infants" type="number" min="0" max="8" value="0">
+            </label>
+            <label>Date flexibility
+              <select id="flexibility" name="flexibility">
+                <option value="0">Exact dates</option><option value="1">+/- 1 day</option><option value="3">+/- 3 days</option>
+              </select>
+            </label>
+          </div>
+          <div id="multi-city-fields" class="multi-city-fields" hidden>
+            <div class="multi-heading"><h3>City-by-city itinerary</h3><button id="add-leg" class="text-button" type="button">+ Add a leg</button></div>
+            <div id="legs"></div>
+            <p class="field-hint">Add at least two legs. Each city is entered as a city or airport code.</p>
+          </div>
+          <div class="search-footer">
+            <label class="scenario-control">Demo scenario
+              <select id="scenario">
+                <option value="normal">Normal booking</option>
+                <option value="no-flights">No flights available</option>
+                <option value="price-change">Price changes at checkout</option>
+                <option value="hold-expired">Fare hold expires</option>
+                <option value="seat-map-unavailable">Seat map unavailable</option>
+                <option value="payment-declined">Payment declined</option>
+              </select>
+            </label>
+            <button class="button button-primary" type="submit">Search flights <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results-section" class="panel results-panel" aria-labelledby="results-title" hidden>
+        <div class="section-heading results-heading">
+          <div><p class="eyebrow">02 / COMPARE</p><h2 id="results-title">Your flight options</h2><p id="results-summary" class="muted"></p></div>
+          <label>Sort by
+            <select id="sort-order"><option value="recommended">Recommended</option><option value="price">Lowest price</option><option value="duration">Shortest trip</option><option value="stops">Fewest stops</option></select>
+          </label>
+        </div>
+        <div id="fare-grid" class="fare-grid" aria-label="Fare calendar"></div>
+        <div id="flight-options" class="flight-options" aria-live="polite"></div>
+        <div id="no-flights" class="empty-state" hidden><span class="empty-icon">✈</span><h3>No flights found for those dates</h3><p>Try a nearby date or remove the date-flexibility limit.</p></div>
+        <div class="replay-actions"><button id="replay-search" class="text-button" type="button">Replay last search</button><button id="download-log" class="text-button" type="button">Download replay log</button></div>
+      </section>
+
+      <section id="booking-section" class="panel booking-panel" aria-labelledby="booking-title" hidden>
+        <div class="section-heading"><div><p class="eyebrow">03 / REVIEW</p><h2 id="booking-title">Make this trip yours</h2></div><div id="hold-status" class="hold-status"></div></div>
+        <div id="selected-summary" class="selected-summary"></div>
+        <div class="booking-grid">
+          <div>
+            <h3>Passenger details</h3>
+            <div id="passenger-fields"></div>
+            <h3 class="contact-heading">Contact for your itinerary</h3>
+            <div class="form-grid contact-grid">
+              <label>Email <input id="contact-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+              <label>Phone <input id="contact-phone" type="tel" autocomplete="tel" placeholder="+1 555 010 1234" required></label>
+            </div>
+          </div>
+          <aside class="extras-card">
+            <h3>Before you book</h3>
+            <div id="fare-details"></div>
+            <div class="seat-picker">
+              <div class="seat-title"><strong>Choose seats</strong><span id="seat-status" class="muted">Optional</span></div>
+              <div id="seat-map" class="seat-map" aria-label="Seat selection"></div>
+            </div>
+            <div class="price-breakdown" id="price-breakdown"></div>
+            <button id="continue-booking" class="button button-primary button-wide" type="button">Review and request approval</button>
+            <p class="fine-print">No payment details are collected here. The next step is a simulated handoff that requires your approval.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="approval-section" class="panel approval-panel" aria-labelledby="approval-title" hidden>
+        <p class="eyebrow">04 / APPROVAL REQUIRED</p><h2 id="approval-title">Confirm before payment handoff</h2>
+        <p id="approval-summary"></p>
+        <div class="approval-callout"><strong>What happens next?</strong><span>This demo does not connect to an airline or payment processor. Approving will simulate the handoff and, in a normal scenario, save a sample itinerary locally.</span></div>
+        <label class="approval-check"><input id="approval-checkbox" type="checkbox"> I reviewed the itinerary, fare rules, passenger details, and total shown above.</label>
+        <div class="approval-actions"><button id="back-to-details" class="button button-secondary" type="button">Back to details</button><button id="approve-handoff" class="button button-primary" type="button" disabled>Approve simulated handoff</button></div>
+      </section>
+
+      <section id="confirmation-section" class="panel confirmation-panel" aria-labelledby="confirmation-title" hidden>
+        <div class="confirmation-icon" aria-hidden="true">✓</div><p class="eyebrow">TRIP SAVED ON THIS DEVICE</p><h2 id="confirmation-title">You're all set for the demo.</h2>
+        <div id="confirmation-details"></div>
+        <div class="confirmation-actions"><button id="download-itinerary" class="button button-primary" type="button">Download itinerary</button><button id="clear-itinerary" class="button button-secondary" type="button">Clear saved trip</button></div>
+      </section>
+
+      <section id="saved-section" class="saved-section" aria-labelledby="saved-title">
+        <div class="saved-heading"><div><p class="eyebrow">YOUR DEVICE</p><h2 id="saved-title">Saved trips &amp; check-in reminders</h2></div><button id="toggle-log" class="text-button" type="button">Show replay log</button></div>
+        <div id="saved-trips" class="saved-trips"><p class="muted">No trips saved yet. Your itinerary and fare rules stay in this browser only.</p></div>
+        <div id="replay-log" class="replay-log" hidden><h3>Recent actions</h3><ol id="replay-items"></ol></div>
+      </section>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+    <footer><span>Wayfarer flight booking sandbox</span><span>Sample data only · No live inventory, reservations, or charges</span></footer>
+  </body>
+</html>
